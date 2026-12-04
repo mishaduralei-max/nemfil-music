@@ -1,0 +1,900 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>NEMFIL MUSIC</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #101010;
+  color: #f3f3f3;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+.app {
+  max-width: 600px;
+  margin: auto;
+  min-height: 100vh;
+  padding: 24px 20px 115px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.logo {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+h1 {
+  font-size: 29px;
+  margin-bottom: 23px;
+  font-weight: 650;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 27px 0 15px;
+}
+
+.muted {
+  color: #858585;
+  font-size: 13px;
+}
+
+.search {
+  width: 100%;
+  background: #202020;
+  border: 1px solid #292929;
+  border-radius: 14px;
+  padding: 16px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+  margin-bottom: 20px;
+}
+
+.search:focus {
+  border-color: #555;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid #222;
+  cursor: pointer;
+}
+
+.cover {
+  width: 49px;
+  height: 49px;
+  border-radius: 9px;
+  background: #292929;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 20px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.track-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-info strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-info span {
+  color: #888;
+  font-size: 12px;
+  display: block;
+  margin-top: 5px;
+}
+
+.small-btn {
+  background: transparent;
+  color: #aaa;
+  padding: 9px;
+  font-size: 18px;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  background: #1b1b1b;
+  border-radius: 13px;
+  padding: 15px;
+  gap: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.folder-icon {
+  width: 47px;
+  height: 47px;
+  background: #292929;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+
+.folder-info {
+  flex: 1;
+}
+
+.folder-info strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.folder-info p {
+  color: #858585;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.folder-arrow {
+  color: #777;
+}
+
+.bottom {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  background: rgba(20,20,20,.97);
+  border-top: 1px solid #292929;
+  padding: 11px 8px calc(11px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  z-index: 10;
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #777;
+  background: transparent;
+  min-width: 0;
+}
+
+.nav-btn .symbol {
+  font-size: 21px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+}
+
+.nav-btn span:last-child {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.nav-btn.active {
+  color: #fff;
+}
+
+.add-button {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: #353535;
+  color: white;
+  font-size: 27px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+}
+
+.add-button:active {
+  background: #505050;
+}
+
+.player {
+  position: fixed;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 576px;
+  background: #292929;
+  border-radius: 13px;
+  padding: 10px;
+  display: none;
+  align-items: center;
+  gap: 11px;
+  z-index: 9;
+}
+
+.player.show {
+  display: flex;
+}
+
+.player .cover {
+  width: 42px;
+  height: 42px;
+}
+
+.player-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-info strong {
+  font-size: 13px;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.player-info span {
+  font-size: 11px;
+  color: #999;
+}
+
+.player button {
+  background: transparent;
+  font-size: 21px;
+  padding: 5px;
+}
+
+.empty {
+  color: #777;
+  text-align: center;
+  padding: 35px 10px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  display: none;
+  align-items: flex-end;
+  z-index: 20;
+}
+
+.modal-bg.open {
+  display: flex;
+}
+
+.modal {
+  width: 100%;
+  max-width: 600px;
+  margin: auto auto 0;
+  background: #202020;
+  border-radius: 22px 22px 0 0;
+  padding: 25px 22px calc(25px + env(safe-area-inset-bottom));
+}
+
+.modal h2 {
+  margin: 0 0 20px;
+}
+
+.modal-option {
+  padding: 17px 0;
+  border-bottom: 1px solid #333;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.modal-option:last-child {
+  border: none;
+}
+
+.modal-option span {
+  font-size: 22px;
+}
+
+.modal-option strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+input[type=file] {
+  display: none;
+}
+
+.profile {
+  text-align: center;
+  padding: 25px 0;
+}
+
+.avatar {
+  width: 90px;
+  height: 90px;
+  background: #292929;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  margin: 0 auto 17px;
+}
+
+.setting {
+  background: #1c1c1c;
+  padding: 17px;
+  border-radius: 12px;
+  margin-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.setting input {
+  accent-color: #aaa;
+}
+
+.player-screen {
+  text-align: center;
+  padding-top: 20px;
+}
+
+.big-cover {
+  width: min(75vw, 340px);
+  aspect-ratio: 1;
+  background: #292929;
+  border-radius: 16px;
+  margin: 30px auto;
+  display: grid;
+  place-items: center;
+  font-size: 70px;
+}
+
+.progress {
+  width: 100%;
+  accent-color: white;
+  margin: 22px 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  margin: 25px 0;
+}
+
+.controls button {
+  background: transparent;
+  font-size: 25px;
+}
+
+.controls .main-play {
+  background: white;
+  color: black;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+
+@media (min-width: 601px) {
+  .bottom {
+    border-radius: 15px 15px 0 0;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="header">
+  <div class="logo">NEMFIL MUSIC</div>
+  <button class="small-btn" onclick="showPage('settings')">⚙</button>
+</header>
+
+<section class="page active" id="home">
+  <h1>Главная</h1>
+  <p class="muted">Твоя музыка. Твоя коллекция.</p>
+
+  <h2>Недавно прослушанные</h2>
+  <div id="recentList" class="empty">Здесь появятся твои песни</div>
+
+  <h2>Плейлисты</h2>
+  <div class="folder" onclick="showPage('library')">
+    <div class="folder-icon">♫</div>
+    <div class="folder-info">
+      <strong>Моя музыка</strong>
+      <p>Твоя личная коллекция</p>
+    </div>
+    <span class="folder-arrow">›</span>
+  </div>
+</section>
+
+<section class="page" id="searchPage">
+  <h1>Поиск</h1>
+  <input class="search" id="searchInput"
+    placeholder="Песня или исполнитель..."
+    oninput="searchTracks()">
+  <div id="searchResults" class="empty">
+    Ищи музыку в своей библиотеке
+  </div>
+</section>
+
+<section class="page" id="library">
+  <h1>Моя музыка</h1>
+
+  <div class="folder" onclick="openFolder('liked')">
+    <div class="folder-icon">♥</div>
+    <div class="folder-info">
+      <strong>Понравившиеся</strong>
+      <p id="likedCount">0 треков</p>
+    </div>
+    <span class="folder-arrow">›</span>
+  </div>
+
+  <h2>Моя коллекция</h2>
+
+  <div class="folder" onclick="openFolder('albums')">
+    <div class="folder-icon">▣</div>
+    <div class="folder-info">
+      <strong>Альбомы</strong>
+      <p>Твои альбомы</p>
+    </div>
+    <span class="folder-arrow">›</span>
+  </div>
+
+  <div class="folder" onclick="openFolder('playlists')">
+    <div class="folder-icon">☷</div>
+    <div class="folder-info">
+      <strong>Плейлисты</strong>
+      <p>Твои подборки</p>
+    </div>
+    <span class="folder-arrow">›</span>
+  </div>
+
+  <div class="folder" onclick="openFolder('added')">
+    <div class="folder-icon">♫</div>
+    <div class="folder-info">
+      <strong>Моя музыка добавленная</strong>
+      <p>Импортированные песни</p>
+    </div>
+    <span class="folder-arrow">›</span>
+  </div>
+
+  <div class="folder" onclick="openFolder('downloaded')">
+    <div class="folder-icon">↓</div>
+    <div class="folder-info">
+      <strong>Скачанная музыка</strong>
+      <p>Доступна офлайн</p>
+    </div>
+    <span class="folder-arrow">›</span>
+  </div>
+
+  <div id="folderContent"></div>
+</section>
+
+<section class="page" id="profile">
+  <h1>Мой профиль</h1>
+  <div class="profile">
+    <div class="avatar">●</div>
+    <h2 id="profileName">Пользователь</h2>
+    <p class="muted">Твоя музыкальная коллекция</p>
+  </div>
+  <input class="search" id="nameInput" placeholder="Твоё имя">
+  <button class="setting" style="width:100%" onclick="saveName()">
+    Сохранить имя
+  </button>
+  <div class="setting"><span>Добавлено песен</span><span id="profileCount">0</span></div>
+  <div class="setting"><span>Понравилось</span><span id="profileLikes">0</span></div>
+</section>
+
+<section class="page" id="settings">
+  <h1>Настройки</h1>
+  <h2>Внешний вид</h2>
+  <div class="setting"><span>Тёмная тема</span><span>Включена</span></div>
+  <h2>Воспроизведение</h2>
+  <div class="setting">
+    <span>Автоматическое продолжение</span>
+    <input type="checkbox" checked>
+  </div>
+  <div class="setting">
+    <span>Перемешивание</span>
+    <input type="checkbox">
+  </div>
+  <h2>Приложение</h2>
+  <div class="setting"><span>Версия</span><span>0.1</span></div>
+  <div class="setting"><span>NEMFIL MUSIC</span><span>Личная версия</span></div>
+</section>
+
+<section class="page" id="folderPage">
+  <button class="small-btn" onclick="showPage('library')">← Назад</button>
+  <h1 id="folderTitle">Коллекция</h1>
+  <div id="folderTracks"></div>
+</section>
+
+<section class="page" id="playerPage">
+  <button class="small-btn" onclick="showPage('home')">⌄</button>
+  <div class="player-screen">
+    <div class="big-cover">♫</div>
+    <h2 id="bigTitle">Название трека</h2>
+    <p class="muted" id="bigArtist">Исполнитель</p>
+    <input class="progress" type="range" min="0" max="100" value="0" id="progress">
+    <div class="controls">
+      <button onclick="previousTrack()">|◀</button>
+      <button class="main-play" onclick="togglePlay()">▶</button>
+      <button onclick="nextTrack()">▶|</button>
+    </div>
+    <button class="small-btn" onclick="toggleLike(currentTrack)">♡ Нравится</button>
+    <button class="small-btn" onclick="showLyrics()">Текст песни</button>
+    <div id="lyricsArea" class="empty" style="display:none"></div>
+  </div>
+</section>
+
+</div>
+
+<nav class="bottom">
+  <button class="nav-btn" onclick="showPage('searchPage')">
+    <span class="symbol">⌕</span><span>Поиск</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('library')">
+    <span class="symbol">♫</span><span>Музыка</span>
+  </button>
+  <button class="add-button" onclick="openModal()">+</button>
+  <button class="nav-btn" onclick="showPage('profile')">
+    <span class="symbol">♙</span><span>Профиль</span>
+  </button>
+  <button class="nav-btn" onclick="showPage('settings')">
+    <span class="symbol">⚙</span><span>Настройки</span>
+  </button>
+</nav>
+
+<div class="player" id="miniPlayer">
+  <div class="cover">♫</div>
+  <div class="player-info" onclick="showPage('playerPage')">
+    <strong id="miniTitle">Название трека</strong>
+    <span id="miniArtist">Исполнитель</span>
+  </div>
+  <button onclick="togglePlay()" id="miniPlay">▶</button>
+</div>
+
+<div class="modal-bg" id="addModal" onclick="closeModal(event)">
+  <div class="modal">
+    <h2>Добавить музыку</h2>
+    <label class="modal-option" for="audioInput">
+      <span>♫</span><strong>Добавить песню из файлов</strong>
+    </label>
+    <label class="modal-option" for="audioInput">
+      <span>▤</span><strong>Добавить несколько песен</strong>
+    </label>
+    <div class="modal-option" onclick="closeModal()">
+      <span>×</span><strong>Отмена</strong>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="audioInput" accept="audio/*" multiple>
+
+<audio id="audio"></audio>
+
+<script>
+const DB_NAME = "nemfil_music_db";
+const STORE = "tracks";
+let db;
+let tracks = [];
+let currentTrack = null;
+let currentIndex = 0;
+let currentFolder = "added";
+
+const audio = document.getElementById("audio");
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(STORE, {keyPath: "id"});
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function loadTracks() {
+  db = await openDB();
+  const transaction = db.transaction(STORE, "readonly");
+  const request = transaction.objectStore(STORE).getAll();
+
+  request.onsuccess = () => {
+    tracks = request.result || [];
+    render();
+  };
+}
+
+function saveTrack(track) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE, "readwrite");
+    transaction.objectStore(STORE).put(track);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(page =>
+    page.classList.remove("active")
+  );
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn =>
+    btn.classList.remove("active")
+  );
+}
+
+function openModal() {
+  document.getElementById("addModal").classList.add("open");
+}
+
+function closeModal(event) {
+  if (!event || event.target.id === "addModal") {
+    document.getElementById("addModal").classList.remove("open");
+  }
+}
+
+document.getElementById("audioInput").addEventListener("change", async e => {
+  const files = Array.from(e.target.files || []);
+
+  for (const file of files) {
+    if (!file.type.startsWith("audio/")) continue;
+
+    const track = {
+      id: Date.now() + Math.random(),
+      title: file.name.replace(/\.[^/.]+$/, ""),
+      artist: "Неизвестный исполнитель",
+      blob: file,
+      liked: false,
+      lyrics: "",
+      added: Date.now()
+    };
+
+    await saveTrack(track);
+    tracks.push(track);
+  }
+
+  e.target.value = "";
+  closeModal();
+  render();
+  showPage("library");
+});
+
+function renderTrack(track) {
+  return `
+    <div class="track">
+      <div class="cover" onclick="playTrack('${track.id}')">♫</div>
+      <div class="track-info" onclick="playTrack('${track.id}')">
+        <strong>${escapeHTML(track.title)}</strong>
+        <span>${escapeHTML(track.artist)}</span>
+      </div>
+      <button class="small-btn" onclick="toggleLike('${track.id}')">
+        ${track.liked ? "♥" : "♡"}
+      </button>
+      <button class="small-btn" onclick="playTrack('${track.id}')">▶</button>
+    </div>`;
+}
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function render() {
+  const liked = tracks.filter(t => t.liked);
+
+  document.getElementById("likedCount").textContent =
+    liked.length + " треков";
+
+  document.getElementById("profileCount").textContent = tracks.length;
+  document.getElementById("profileLikes").textContent = liked.length;
+
+  document.getElementById("recentList").innerHTML =
+    tracks.length
+      ? tracks.slice(-3).reverse().map(renderTrack).join("")
+      : '<div class="empty">Добавь свою первую песню через кнопку +</div>';
+
+  if (currentFolder === "liked") {
+    document.getElementById("folderTracks").innerHTML =
+      liked.map(renderTrack).join("") || '<div class="empty">Пока нет понравившихся песен</div>';
+  }
+
+  if (currentFolder === "added" || currentFolder === "downloaded") {
+    document.getElementById("folderTracks").innerHTML =
+      tracks.map(renderTrack).join("") || '<div class="empty">Музыка пока не добавлена</div>';
+  }
+}
+
+function openFolder(folder) {
+  currentFolder = folder;
+
+  const titles = {
+    liked: "Понравившиеся",
+    albums: "Альбомы",
+    playlists: "Плейлисты",
+    added: "Добавленная музыка",
+    downloaded: "Скачанная музыка"
+  };
+
+  document.getElementById("folderTitle").textContent = titles[folder];
+
+  if (folder === "albums" || folder === "playlists") {
+    document.getElementById("folderTracks").innerHTML =
+      '<div class="empty">Здесь будут твои ' + titles[folder].toLowerCase() + '</div>';
+  } else {
+    render();
+  }
+
+  showPage("folderPage");
+}
+
+async function toggleLike(id) {
+  const track = tracks.find(t => String(t.id) === String(id));
+  if (!track) return;
+
+  track.liked = !track.liked;
+  await saveTrack(track);
+  render();
+
+  if (currentTrack && String(currentTrack.id) === String(id)) {
+    document.querySelector(".player-screen .small-btn").textContent =
+      track.liked ? "♥ Нравится" : "♡ Нравится";
+  }
+}
+
+function playTrack(id) {
+  const index = tracks.findIndex(t => String(t.id) === String(id));
+  if (index < 0) return;
+
+  currentIndex = index;
+  currentTrack = tracks[index];
+
+  audio.src = URL.createObjectURL(currentTrack.blob);
+  audio.play();
+
+  document.getElementById("bigTitle").textContent = currentTrack.title;
+  document.getElementById("bigArtist").textContent = currentTrack.artist;
+  document.getElementById("miniTitle").textContent = currentTrack.title;
+  document.getElementById("miniArtist").textContent = currentTrack.artist;
+  document.getElementById("miniPlayer").classList.add("show");
+  document.getElementById("miniPlay").textContent = "Ⅱ";
+
+  showPage("playerPage");
+}
+
+function togglePlay() {
+  if (!currentTrack) return;
+
+  if (audio.paused) {
+    audio.play();
+    document.getElementById("miniPlay").textContent = "Ⅱ";
+  } else {
+    audio.pause();
+    document.getElementById("miniPlay").textContent = "▶";
+  }
+}
+
+function nextTrack() {
+  if (!tracks.length) return;
+  currentIndex = (currentIndex + 1) % tracks.length;
+  playTrack(tracks[currentIndex].id);
+}
+
+function previousTrack() {
+  if (!tracks.length) return;
+  currentIndex = (currentIndex - 1 + tracks.length) % tracks.length;
+  playTrack(tracks[currentIndex].id);
+}
+
+audio.addEventListener("timeupdate", () => {
+  if (!audio.duration) return;
+  document.getElementById("progress").value =
+    audio.currentTime / audio.duration * 100;
+});
+
+document.getElementById("progress").addEventListener("input", e => {
+  if (audio.duration) {
+    audio.currentTime = audio.duration * e.target.value / 100;
+  }
+});
+
+audio.addEventListener("ended", nextTrack);
+
+function searchTracks() {
+  const query = document.getElementById("searchInput").value.toLowerCase();
+
+  const results = tracks.filter(track =>
+    (track.title + " " + track.artist).toLowerCase().includes(query)
+  );
+
+  document.getElementById("searchResults").innerHTML =
+    results.map(renderTrack).join("") ||
+    '<div class="empty">Ничего не найдено</div>';
+}
+
+function saveName() {
+  const name = document.getElementById("nameInput").value.trim();
+  if (!name) return;
+
+  localStorage.setItem("nemfil_name", name);
+  document.getElementById("profileName").textContent = name;
+}
+
+function showLyrics() {
+  if (!currentTrack) return;
+
+  const area = document.getElementById("lyricsArea");
+  area.style.display = area.style.display === "none" ? "block" : "none";
+  area.textContent = currentTrack.lyrics || "Текст этой песни пока не добавлен.";
+}
+
+const savedName = localStorage.getItem("nemfil_name");
+if (savedName) {
+  document.getElementById("profileName").textContent = savedName;
+}
+
+loadTracks().catch(error => {
+  console.error(error);
+  alert("Не удалось открыть музыкальную библиотеку. Попробуй перезагрузить страницу.");
+});
+</script>
+</body>
+</html>
